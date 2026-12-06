@@ -1,0 +1,23 @@
+LiDARType: "velodyne"
+camera_topic: "/camera/hikimage"
+lidar_topic: "/velodyne_points"
+gps_topic: "/iris_0/mavros/gpsstatus/gps1/raw"
+output_image_topic: "/livodatachk/projected_image"
+
+projection:
+  # Camera intrinsic matrix for the 1624x1240 image.
+  camera_matrix: [1247.47394794362, 0.0, 817.570443121427,
+                  0.0, 1245.49697093929, 611.714141514902,
+                  0.0, 0.0, 1.0]
+
+  distortion_coefficients: [-0.123389342239459,
+                             0.125777963757572,
+                             0.000224202643063190,
+                             0.000120757620100256,
+                            -0.0137740419700706]
+
+  # LiDAR point to camera point: P_camera = R * P_lidar + t.
+  rotation_lidar_to_camera: [0.0, -1.0,  0.0,
+                             0.0,  0.0, -1.0,
+                             1.0,  0.0,  0.0]
+  translation_lidar_to_camera: [0.0158, 0.0594, -0.01]

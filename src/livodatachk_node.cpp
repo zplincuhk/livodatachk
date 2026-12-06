@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -13,10 +14,35 @@
 #include <opencv2/imgproc.hpp>
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
+#include <pcl_conversions/pcl_conversions.h>
 #include <ros/ros.h>
 #include <sensor_msgs/Image.h>
+#include <sensor_msgs/PointCloud2.h>
 #include <sensor_msgs/image_encodings.h>
 #include <std_msgs/Header.h>
+
+namespace velodyne_ros
+{
+
+struct EIGEN_ALIGN16 Point
+{
+  PCL_ADD_POINT4D;
+  float intensity;
+  float time;
+  std::uint16_t ring;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+};
+
+}  // namespace velodyne_ros
+
+POINT_CLOUD_REGISTER_POINT_STRUCT(
+  velodyne_ros::Point,
+  (float, x, x)
+  (float, y, y)
+  (float, z, z)
+  (float, intensity, intensity)
+  (float, time, time)
+  (std::uint16_t, ring, ring))
 
 namespace
 {
@@ -52,14 +78,28 @@ public:
     output_image_publisher_ = image_transport_.advertise(output_image_topic_, 1);
     image_subscriber_ = image_transport_.subscribe(
       camera_topic_, 1, &LivoDataCheck::imageCallback, this);
-    lidar_subscriber_ = nh_.subscribe(
-      lidar_topic_, 1, &LivoDataCheck::lidarCallback, this);
+    if (lidar_type_ == "livox")
+    {
+      lidar_subscriber_ = nh_.subscribe(
+        lidar_topic_, 1, &LivoDataCheck::livoxCallback, this);
+    }
+    else if (lidar_type_ == "velodyne")
+    {
+      lidar_subscriber_ = nh_.subscribe(
+        lidar_topic_, 1, &LivoDataCheck::velodyneCallback, this);
+    }
+    else
+    {
+      throw std::runtime_error(
+        "Parameter '~LiDARType' must be either 'livox' or 'velodyne'");
+    }
     gps_subscriber_ = nh_.subscribe(
       gps_topic_, 1, &LivoDataCheck::gpsCallback, this);
     gps_timer_ = nh_.createTimer(
       ros::Duration(1.0), &LivoDataCheck::gpsTimerCallback, this);
 
     ROS_INFO_STREAM("livodatachk started"
+                    << ", LiDARType=" << lidar_type_
                     << ", camera=" << camera_topic_
                     << ", lidar=" << lidar_topic_
                     << ", gps=" << gps_topic_
@@ -69,6 +109,7 @@ public:
 private:
   void loadParameters()
   {
+    private_nh_.param<std::string>("LiDARType", lidar_type_, "livox");
     private_nh_.param<std::string>("camera_topic", camera_topic_, "/camera/hikimage");
     private_nh_.param<std::string>("lidar_topic", lidar_topic_, "/livox/lidar");
     private_nh_.param<std::string>(
@@ -142,15 +183,29 @@ private:
     has_pending_image_ = true;
   }
 
-  void lidarCallback(const livodatachk::LivoxCustomMsg::ConstPtr& message)
+  void livoxCallback(const livodatachk::LivoxCustomMsg::ConstPtr& message)
   {
     if (!has_pending_image_)
     {
       return;
     }
 
+    handlePointCloud(convertPointCloud(*message));
+  }
+
+  void velodyneCallback(const sensor_msgs::PointCloud2::ConstPtr& message)
+  {
+    if (!has_pending_image_)
+    {
+      return;
+    }
+
+    handlePointCloud(convertPointCloud(*message));
+  }
+
+  void handlePointCloud(const PointCloud& cloud)
+  {
     cv::Mat projected_image = pending_image_.clone();
-    const PointCloud cloud = convertPointCloud(*message);
     try
     {
       projectPoints(cloud, projected_image);
@@ -214,6 +269,37 @@ private:
       point.z = source.z;
       point.intensity = source.reflectivity;
       point.curvature = source.offset_time / 1000000000.0F;
+      point.normal_x = 0.0F;
+      point.normal_y = 0.0F;
+      point.normal_z = 0.0F;
+      cloud.push_back(point);
+    }
+
+    return cloud;
+  }
+
+  PointCloud convertPointCloud(const sensor_msgs::PointCloud2& message) const
+  {
+    pcl::PointCloud<velodyne_ros::Point> raw_points;
+    pcl::fromROSMsg(message, raw_points);
+    std::sort(
+      raw_points.begin(),
+      raw_points.end(),
+      [](const velodyne_ros::Point& left, const velodyne_ros::Point& right)
+      {
+        return left.time < right.time;
+      });
+
+    PointCloud cloud;
+    cloud.reserve(raw_points.size());
+    for (const auto& source : raw_points)
+    {
+      PointType point;
+      point.x = source.x;
+      point.y = source.y;
+      point.z = source.z;
+      point.intensity = source.intensity;
+      point.curvature = source.time;
       point.normal_x = 0.0F;
       point.normal_y = 0.0F;
       point.normal_z = 0.0F;
@@ -302,6 +388,7 @@ private:
   ros::Subscriber gps_subscriber_;
   ros::Timer gps_timer_;
 
+  std::string lidar_type_;
   std::string camera_topic_;
   std::string lidar_topic_;
   std::string gps_topic_;

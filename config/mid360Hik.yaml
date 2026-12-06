@@ -1,3 +1,4 @@
+LiDARType: "livox"
 camera_topic: "/camera/hikimage"
 lidar_topic: "/livox/lidar"
 gps_topic: "/iris_0/mavros/gpsstatus/gps1/raw"
