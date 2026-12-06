@@ -1,0 +1,18 @@
+<launch>
+  <arg name="config_file" default="$(find livodatachk)/config/mid360Hik.yaml" />
+  <arg name="rviz" default="true" />
+
+  <node pkg="livodatachk"
+        type="livodatachk_node"
+        name="livodatachk"
+        output="screen"
+        required="true">
+    <rosparam command="load" file="$(arg config_file)" />
+  </node>
+
+  <node if="$(arg rviz)"
+        pkg="rviz"
+        type="rviz"
+        name="livodatachk_rviz"
+        args="-d $(find livodatachk)/rviz/mid360Hik.rviz" />
+</launch>

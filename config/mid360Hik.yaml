@@ -1,0 +1,22 @@
+camera_topic: "/camera/hikimage"
+lidar_topic: "/livox/lidar"
+gps_topic: "/iris_0/mavros/gpsstatus/gps1/raw"
+output_image_topic: "/livodatachk/projected_image"
+
+projection:
+  # Camera intrinsic matrix for the 1624x1240 image.
+  camera_matrix: [1253.88696891480, 0.0, 839.116016843870,
+                  0.0, 1252.50518632099, 629.637646878735,
+                  0.0, 0.0, 1.0]
+
+  distortion_coefficients: [-0.118175492471394,
+                             0.121471997652614,
+                             0.000515673563871968,
+                             0.00137345239093868,
+                            -0.00843913207333528]
+
+  # LiDAR point to camera point: P_camera = R * P_lidar + t.
+  rotation_lidar_to_camera: [-0.0270085, -0.99956,   -0.0122783,
+                              0.335739,   0.00249892, -0.941952,
+                              0.941568,  -0.029563,    0.335524]
+  translation_lidar_to_camera: [0.0, 0.0594698, 0.0215649]

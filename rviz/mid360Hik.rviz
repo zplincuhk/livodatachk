@@ -1,0 +1,84 @@
+Panels:
+  - Class: rviz/Displays
+    Help Height: 70
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Projected Image1
+      Splitter Ratio: 0.5
+    Tree Height: 371
+  - Class: rviz/Time
+    Name: Time
+    SyncMode: 0
+    SyncSource: Projected Image
+Preferences:
+  PromptSaveOnExit: true
+Toolbars:
+  toolButtonStyle: 2
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /livodatachk/projected_image
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Projected Image
+      Normalize Range: true
+      Queue Size: 2
+      Transport Hint: raw
+      Unreliable: false
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Default Light: true
+    Fixed Frame: livox_frame
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/Measure
+  Value: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 10
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Field of View: 0.7853981852531433
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 0.7850000262260437
+      Target Frame: <Fixed Frame>
+      Yaw: 0.7850000262260437
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 1016
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Projected Image:
+    collapsed: false
+  QMainWindow State: 000000ff00000000fd0000000100000000000003550000039efc0200000003fb0000001e00500072006f006a0065006300740065006400200049006d006100670065010000003d0000039e0000001600fffffffb000000100044006900730070006c0061007900730000000156000001cf000000c900fffffffb0000000800540069006d006500000002d7000000900000003900ffffff000003dd0000039e00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Time:
+    collapsed: false
+  Width: 1848
+  X: 72
+  Y: 27
